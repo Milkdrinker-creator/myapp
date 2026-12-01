@@ -1,0 +1,16 @@
+      - name: Smoke test container
+        run: |
+          podman run -d --name smoke -p 8080:8080 $LOCAL_IMAGE
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:8080/health; then
+              echo "OK pada percobaan ke-$i"
+              podman rm -f smoke
+              exit 0
+            fi
+            echo "Menunggu aplikasi... ($i)"
+            sleep 2
+          done
+          echo "Smoke test gagal. Log container:"
+          podman logs smoke
+          podman rm -f smoke
+          exit 1
